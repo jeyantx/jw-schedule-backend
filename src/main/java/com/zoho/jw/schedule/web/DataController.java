@@ -2,6 +2,7 @@ package com.zoho.jw.schedule.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.zoho.jw.schedule.store.Store;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -87,12 +88,33 @@ public class DataController
         {
             throw ApiException.badRequest("body must be valid JSON: " + e.getMessage());
         }
+        if ("meta".equals(kind) && !guard.isAdmin(caller, id))
+        {
+            body = JSON.writeValueAsString(withMidweekExtras(parse(store.getData(id, kind)), JSON.readTree(body)));
+        }
         store.putData(id, kind, body);
         return Map.of("saved", kind, "bytes", body.length());
     }
 
+    /**
+     * What a midweek editor who isn't an admin may change in the settings document: the sheet's notes and
+     * the no-meeting dates. Everything else stays as stored, whatever was sent.
+     */
+    static JsonNode withMidweekExtras(JsonNode stored, JsonNode sent)
+    {
+        ObjectNode out = stored != null && stored.isObject() ? ((ObjectNode) stored).deepCopy() : JSON.createObjectNode();
+        ObjectNode sheet = out.path("sheet").isObject() ? (ObjectNode) out.get("sheet") : out.putObject("sheet");
+        for (String key : new String[] { "clmNotes", "clmSkip" })
+        {
+            JsonNode v = sent.path("sheet").path(key);
+            if (v.isArray()) sheet.set(key, v);
+        }
+        return out;
+    }
+
     private static JsonNode parse(String json)
     {
+        if (json == null) return null;
         try { return JSON.readTree(json); }
         catch (Exception e) { return JSON.getNodeFactory().textNode(json); }
     }
