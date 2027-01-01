@@ -16,7 +16,6 @@ public class HealthController
     {
         return Map.of(
                 "app", "jw-schedule-backend",
-                "status", "ok",
-                "endpoints", new String[]{"GET /pdf/sample", "POST /pdf", "GET /me"});
+                "status", "ok");
     }
 }

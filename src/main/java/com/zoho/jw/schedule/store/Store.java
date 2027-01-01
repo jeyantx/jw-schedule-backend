@@ -75,6 +75,12 @@ public class Store
                 .map(Store::toCongregation);
     }
 
+    public long congregationsOwnedBy(String email) throws Exception
+    {
+        return table(TableIds.CONGREGATION).getIterableRows().stream()
+                .filter(r -> email.equalsIgnoreCase(str(r, "OWNER_EMAIL"))).count();
+    }
+
     // ---- Access ------------------------------------------------------------
 
     /** All congregations this email can touch (used by GET /me). */

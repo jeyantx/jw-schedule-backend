@@ -128,6 +128,21 @@ OAuth scopes: `ZohoCatalyst.pdfshot.execute` (PDF) + `ZohoCatalyst.tables.READ`,
 Data-centre URLs (India `.in` defaults; already set for `bootRun`):
 `X_ZOHO_CATALYST_ACCOUNTS_URL`, `X_ZOHO_CATALYST_CONSOLE_URL`.
 
+## Who may call the API
+
+Every endpoint except `/ping` and `POST /auth/google` needs a sign-in pass.
+
+1. The app sends Google's credential to `POST /auth/google`; the server checks Google's signature, that
+   it was issued for this app, its expiry and that the email is verified.
+2. It answers with a signed pass (60 days) which the app sends as `X-Session`. `SessionFilter` turns it
+   into the caller's email; an `X-User-Email` sent by a client is ignored.
+3. What that email may see or change comes from `TJW_Access`, checked on every request. `/pdf`, `/image`
+   and `/wol` also need membership of at least one congregation.
+
+The signing key is created on first use at `auth/session-key.json` in the Stratus bucket. Delete that
+object to sign everyone out. A header is used, not a cookie: the app and the API live on different
+sites, and browsers (iPhones first) block such cookies.
+
 ## Build
 
 ```bash

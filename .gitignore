@@ -7,5 +7,7 @@ build/
 *.iml
 .DS_Store
 
+*.log
+
 # Catalyst CLI local state
 .catalystrc

@@ -21,6 +21,8 @@ public class CongregationController
 {
     public record CreateRequest(String name) {}
 
+    private static final int MAX_PER_OWNER = 3;
+
     private final Store store;
     private final AccessGuard guard;
 
@@ -38,6 +40,15 @@ public class CongregationController
         if (req == null || req.name() == null || req.name().isBlank())
         {
             throw ApiException.badRequest("name is required");
+        }
+        if (req.name().trim().length() > 120)
+        {
+            throw ApiException.badRequest("name is too long");
+        }
+        // anyone with a Google account can get this far, so keep one person from filling the store
+        if (store.congregationsOwnedBy(owner) >= MAX_PER_OWNER)
+        {
+            throw ApiException.forbidden("You already have " + MAX_PER_OWNER + " congregations.");
         }
         return store.createCongregation(req.name().trim(), owner);
     }

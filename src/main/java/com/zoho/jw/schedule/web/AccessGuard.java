@@ -10,11 +10,8 @@ import java.util.Set;
 /**
  * Permission checks for the schedule endpoints.
  *
- * NOTE ON TRUST: the caller's identity comes from the {@code X-User-Email} header, which the
- * front-end sets from the Google sign-in. That is fine for the prototype but is NOT verified server
- * side yet — a caller could spoof the header. Hardening step (later): the front-end sends the Google
- * ID token, and this class verifies its signature/audience and reads the email from it. All the
- * permission logic below stays the same; only where {@code email} comes from changes.
+ * The caller's identity arrives in the {@code X-User-Email} header, which only
+ * {@link com.zoho.jw.schedule.auth.SessionFilter} can fill, after checking the sign-in pass.
  */
 @Component
 public class AccessGuard
@@ -65,8 +62,15 @@ public class AccessGuard
         }
     }
 
+    /** Only the documents the app knows; anything else would be a free-form file store. */
+    private static void requireKnownKind(String kind)
+    {
+        if (!SHARED_KINDS.contains(kind) && !Store.AREAS.contains(kind)) throw ApiException.notFound("No such document.");
+    }
+
     public void requireView(String email, long congregationId, String kind) throws Exception
     {
+        requireKnownKind(kind);
         Access access = requireMember(email, congregationId);
         String area = areaForKind(kind);
         if (area == null) return; // shared kind: membership is enough to read
@@ -78,6 +82,7 @@ public class AccessGuard
 
     public void requireEdit(String email, long congregationId, String kind) throws Exception
     {
+        requireKnownKind(kind);
         Access access = requireMember(email, congregationId);
         Congregation c = requireCongregation(congregationId);
         if (email.equalsIgnoreCase(c.ownerEmail())) return; // owner can edit anything
