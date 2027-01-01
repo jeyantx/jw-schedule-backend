@@ -27,11 +27,11 @@ public class SessionFilter extends OncePerRequestFilter
 {
     static final String EMAIL = "X-User-Email";
     static final String SESSION = "X-Session";
-    private static final List<String> PROTECTED = List.of("/me", "/congregations", "/wol", "/pdf", "/image");
+    private static final List<String> PROTECTED = List.of("/me", "/congregations", "/workbook", "/pdf", "/image");
 
     /** These cost money or fetch other sites, so a Google account alone is not enough: the caller must
      *  belong to at least one congregation. */
-    private static final List<String> MEMBERS_ONLY = List.of("/wol", "/pdf", "/image");
+    private static final List<String> MEMBERS_ONLY = List.of("/workbook", "/pdf", "/image");
     private static final long MEMBER_CACHE_MS = 5 * 60_000;
 
     /** Does this email belong to any congregation? */

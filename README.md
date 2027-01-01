@@ -137,7 +137,7 @@ Every endpoint except `/ping` and `POST /auth/google` needs a sign-in pass.
 2. It answers with a signed pass (60 days) which the app sends as `X-Session`. `SessionFilter` turns it
    into the caller's email; an `X-User-Email` sent by a client is ignored.
 3. What that email may see or change comes from `TJW_Access`, checked on every request. `/pdf`, `/image`
-   and `/wol` also need membership of at least one congregation.
+   and `/workbook` also need membership of at least one congregation.
 
 The signing key is created on first use at `auth/session-key.json` in the Stratus bucket. Delete that
 object to sign everyone out. A header is used, not a cookie: the app and the API live on different

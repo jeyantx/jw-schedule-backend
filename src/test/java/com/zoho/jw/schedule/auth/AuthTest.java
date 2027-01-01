@@ -92,7 +92,7 @@ class AuthTest
     {
         Sessions s = new Sessions(new Mem()); String pass = s.issue("a@gmail.com", Instant.now().getEpochSecond());
         SessionFilter f = new SessionFilter(s, "a@gmail.com"::equals, true);
-        for (String p : new String[] { "/me", "/congregations", "/congregations/1/data", "/wol/fetch", "/pdf", "/pdf/sample", "/image" })
+        for (String p : new String[] { "/me", "/congregations", "/congregations/1/data", "/workbook", "/pdf", "/pdf/sample", "/image" })
         {
             MockFilterChain c = new MockFilterChain();
             assertEquals(401, call(f, p, null, "boss@gmail.com", c).getStatus(), p); assertNull(c.getRequest(), p);
@@ -101,7 +101,7 @@ class AuthTest
         assertEquals("a@gmail.com", ((HttpServletRequest) c.getRequest()).getHeader("x-user-email"));
         assertEquals("a@gmail.com", ((HttpServletRequest) c.getRequest()).getHeaders("X-User-Email").nextElement());
         String stranger = s.issue("x@gmail.com", Instant.now().getEpochSecond());
-        for (String p : new String[] { "/pdf", "/image", "/wol/fetch" })
+        for (String p : new String[] { "/pdf", "/image", "/workbook" })
         {
             c = new MockFilterChain(); assertEquals(403, call(f, p, stranger, null, c).getStatus(), p); assertNull(c.getRequest(), p);
             c = new MockFilterChain(); call(f, p, pass, null, c); assertNotNull(c.getRequest(), p);
